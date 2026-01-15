@@ -1,35 +1,28 @@
 import 'package:flutter/material.dart';
-import '../../view/auth/register_screen.dart';
-import '../../view/main/home_screen.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import '../../model/user_model.dart';
 
-class Loginscreen extends StatefulWidget {
-  const Loginscreen({super.key});
+class ProfileFragment extends StatefulWidget {
+  const ProfileFragment({super.key});
 
   @override
-  State<Loginscreen> createState() => _LoginscreenState();
+  State<ProfileFragment> createState() => _ProfileFragmentState();
 }
 
-class _LoginscreenState extends State<Loginscreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  bool _obscure = true;
-  bool _rememberMe = false;
+class _ProfileFragmentState extends State<ProfileFragment> {
+  final List<String> _imageUrls = [
+    'https://fastly.picsum.photos/id/1054/200/200.jpg?hmac=Tf8HIQ9ThNr5_OQWJQuQXmZ4JysJ2pdfFOx0bjdhTC-g',
+    'https://fastly.picsum.photos/id/937/200/200.jpg?hmac=8ePB28CQ2kA02nsqXZ4GA-tQ6YTCG1MgZBnDsimIDQ',
+    'https://fastly.picsum.photos/id/842/200/200.jpg?hmac=RW9iEgAYLKwioNQWSz_zrZHyOWmVegqvOZTPebkRGMm',
+    'https://fastly.picsum.photos/id/1009/200/200.jpg?hmac=2D10SFaYlFjZL4jp_ZjLmZ1_2jaJw89CntiJGjdIge'
+  ];
 
-  void _toggleObscure() => setState(() => _obscure = !_obscure);
+  int _currentImageIndex = 0;
 
-  void _onLoginPressed() {
-    if (_formKey.currentState?.validate() ?? false) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
-      );
-    }
-  }
-
-  void _goToRegister() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const RegistersScreen()),
-    );
+  void _changeImage() {
+    setState(() {
+      _currentImageIndex = (_currentImageIndex + 1) % _imageUrls.length;
+    });
   }
 
   @override
@@ -37,116 +30,73 @@ class _LoginscreenState extends State<Loginscreen> {
     return Scaffold(
       backgroundColor: const Color(0xFF141414),
       body: SafeArea(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => FocusScope.of(context).unfocus(),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Center(
-              child: SingleChildScrollView(
-                child: Form(
-                  key: _formKey,
-                  child: AutofillGroup(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const SizedBox(height: 40),
-                        const Text(
-                          'Вход в аккаунт',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 22,
-                          ),
-                        ),
-                        const SizedBox(height: 32),
-                        TextFormField(
-                          controller: _emailController,
-                          autofillHints: const [AutofillHints.email],
-                          keyboardType: TextInputType.emailAddress,
-                          style: const TextStyle(color: Colors.white),
-                          decoration: const InputDecoration(
-                            labelText: 'Email',
-                            prefixIcon:
-                            Icon(Icons.alternate_email, color: Color(0xFFBBBBBB)),
-                            filled: true,
-                            fillColor: Color(0xFF222222),
-                            border: OutlineInputBorder(),
-                            labelStyle: TextStyle(color: Color(0xFFBBBBBB)),
-                          ),
-                          /*validator: (v) {
-                            if (v == null || v.isEmpty) return 'Введите email';
-                            if (!RegExp(r'^[\d]+@[\d]+\.\d+').hasMatch(v)) {
-                              return 'Некорректный email';
-                            }
-                            return null;
-                          },*/
-                        ),
-                        const SizedBox(height: 16),
-                        TextFormField(
-                          controller: _passwordController,
-                          obscureText: _obscure,
-                          style: const TextStyle(color: Colors.white),
-                          decoration: InputDecoration(
-                            labelText: 'Пароль',
-                            prefixIcon:
-                            const Icon(Icons.key, color: Color(0xFFBBBBBB)),
-                            suffixIcon: IconButton(
-                              onPressed: _toggleObscure,
-                              icon: Icon(
-                                _obscure
-                                    ? Icons.remove_red_eye_outlined
-                                    : Icons.remove_red_eye,
-                                color: const Color(0xFFBBBBBB),
-                              ),
-                            ),
-                            filled: true,
-                            fillColor: const Color(0xFF222222),
-                            border: const OutlineInputBorder(),
-                            labelStyle: const TextStyle(color: Color(0xFFBBBBBB)),
-                          ),
-                          // validator: (v) =>
-                          //    v == null || v.length < 6 ? 'Минимум 6 символов' : null,
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Checkbox(
-                              value: _rememberMe,
-                              onChanged: (val) =>
-                                  setState(() => _rememberMe = val ?? false),
-                              activeColor: const Color(0xFF00E676),
-                            ),
-                            const Text('Запомнить меня',
-                                style: TextStyle(color: Color(0xFFBBBBBB))),
-                          ],
-                        ),
-                        const SizedBox(height: 24),
-                        ElevatedButton(
-                          onPressed: _onLoginPressed,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF00E676),
-                            minimumSize: const Size(double.infinity, 48),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12)),
-                          ),
-                          child: const Text('Войти',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 16)),
-                        ),
-                        const SizedBox(height: 16),
-                        TextButton(
-                          onPressed: _goToRegister,
-                          child: const Text('Нет аккаунта? Зарегистрироваться',
-                              style: TextStyle(color: Color(0xFFBBBBBB))),
-                        ),
-                      ],
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const SizedBox(height: 40),
+              CircleAvatar(
+                radius: 50,
+                backgroundColor: const Color(0xFF222222),
+                child: ClipOval(
+                  child: CachedNetworkImage(
+                    imageUrl: _imageUrls[_currentImageIndex],
+                    width: 100,
+                    height: 100,
+                    fit: BoxFit.cover,
+                    placeholder: (context, url) => const CircularProgressIndicator(),
+                    errorWidget: (context, url, error) => const Icon(
+                      Icons.person,
+                      size: 60,
+                      color: Colors.white,
                     ),
                   ),
                 ),
               ),
-            ),
+              const SizedBox(height: 16),
+              const Text(
+                'Имя пользователя',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'email@example.com',
+                style: TextStyle(color: Colors.white),
+              ),
+              const SizedBox(height: 32),
+              Container(
+                width: double.infinity,
+                height: 48,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF00E676), Color(0xFF00C853)],
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: ElevatedButton(
+                  onPressed: _changeImage,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    'Сменить аватар',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -155,4 +105,6 @@ class _LoginscreenState extends State<Loginscreen> {
 }
 
 
-
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
